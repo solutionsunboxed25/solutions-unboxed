@@ -1,0 +1,5 @@
+.read-word-active{background:#ffe68f;color:#18242b;border-radius:.23em;box-shadow:0 0 0 .08em #ffe68f;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.read-pace{margin:0 6px 7px 0;min-height:44px}
+.read-pace[aria-pressed=true]{border-color:#ffe68f;color:#ffe68f}
+.read-pace[hidden]{display:none!important}
+#speaker{min-width:115px}
