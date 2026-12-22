@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Rescue Lab | Magnet Rescue</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f6fffa;--muted:#bfdade;--mint:#baf6d1;--gold:#ffde83;--night:#102733}
+body{margin:0;background:radial-gradient(ellipse at top,#284d64,#10242f 60%);color:var(--ink);font:18px/1.45 system-ui,sans-serif}
+main{width:min(100%,900px);margin:auto;padding:clamp(12px,4vw,30px)}
+header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 20px;align-items:end;margin:0 0 12px}
+small,#progress{color:var(--mint);font-size:.78rem;letter-spacing:.11em;font-weight:900;text-transform:uppercase}
+h1{margin:0;font-size:clamp(32px,6vw,51px);line-height:1.05}
+figure{margin:0;border:1px solid #6a9eb0;background:#193749;border-radius:18px;overflow:hidden}
+svg{display:block;width:100%;height:auto;max-height:41vh;min-height:144px}
+figcaption{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;background:#122d3c;padding:8px;text-align:center;font-size:.88rem;font-weight:760}
+.tag{display:inline-flex;align-items:center;gap:6px;background:#294b5a;padding:4px 9px;border-radius:999px}.swatch{display:inline-block;width:13px;height:13px;border-radius:3px;border:1px solid #f0fafd}.steel{background:#b3c9d8}.plastic{background:#ffaf54}.magnet{background:#f6768c}
+.coach{margin-top:13px;background:#1e3b4b;border-left:5px solid var(--mint);border-radius:14px;padding:clamp(10px,3vw,18px)}
+.top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+h2{margin:0;font-size:clamp(22px,4vw,30px);line-height:1.22}p{margin:8px 0 10px}
+#words{font-size:clamp(18px,3vw,22px)}#audio{color:var(--muted);font-size:.83rem}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}.actions button{flex:1 1 155px}
+button{font:750 1rem system-ui;color:var(--ink);background:#2d5263;border:1px solid #83aab4;border-radius:10px;min-height:46px;padding:7px 13px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,h2:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button.accent{background:var(--mint);color:#102d25;border-color:var(--mint)}
+button:disabled{opacity:.65;cursor:default}.active-word{background:var(--gold);color:#1d241d;border-radius:3px}
+#pace{margin-top:10px;min-height:42px}#pace[aria-pressed="true"]{outline:2px solid var(--gold)}.footer{display:flex;gap:12px;flex-wrap:wrap;margin:13px 0 8px;align-items:center}
+.footer p{font-size:.83rem;color:var(--muted)}
+#steelBlock,#plasticBlock,#arm{transition:transform .72s cubic-bezier(.3,.8,.3,1)}
+#steelBlock{transform:translate(332px,156px)}
+#plasticBlock{transform:translate(377px,224px)}
+#arm{transform:translate(459px,190px)}
+[data-demo="pulled"] #steelBlock,[data-demo="near-pull"] #steelBlock{transform:translate(399px,156px)}
+[data-demo="far"] #steelBlock,[data-demo="far-test"] #steelBlock{transform:translate(223px,156px)}
+[data-demo="far"] #plasticBlock,[data-demo="far-test"] #plasticBlock,[data-demo="near"] #plasticBlock,[data-demo="near-pull"] #plasticBlock{visibility:hidden}
+#reach{display:none}
+[data-demo="far-test"] #reach{display:inline}
+@media(max-width:450px){.actions button{flex-basis:128px}.top button,figcaption{font-size:.82rem}.coach{margin-top:9px}}
+@media(prefers-reduced-motion:reduce){#steelBlock,#plasticBlock,#arm{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>Rescue Lab • Forces</small><h1>Magnet Rescue</h1></div><div id="progress"></div></header>
+<figure id="lab" data-demo="start">
+<svg viewBox="0 0 620 310" role="img" aria-labelledby="scene-title scene-desc">
+<title id="scene-title">Pip’s magnet rescue workshop</title>
+<desc id="scene-desc">A left-hand robot watches two matching test tracks. The steel block and plastic block start equally far from the magnet.</desc>
+<defs>
+<linearGradient id="deck" x2="0" y2="1"><stop stop-color="#477d79"/><stop offset="1" stop-color="#29575c"/></linearGradient>
+<linearGradient id="body" x2="1" y2="1"><stop stop-color="#b9f8e3"/><stop offset="1" stop-color="#55c9bb"/></linearGradient>
+<pattern id="squares" width="31" height="31" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="27" height="27" rx="4" fill="#255063" opacity=".55"/></pattern>
+</defs>
+<rect width="620" height="310" fill="#153544"/><rect width="620" height="290" fill="url(#squares)"/>
+<circle cx="80" cy="54" r="32" fill="#275765"/><path d="M80 32v43m-22-21h44" stroke="#83c4b0" stroke-width="3" opacity=".6"/>
+<rect x="183" y="34" width="340" height="19" rx="5" fill="#2d5668" stroke="#44798b"/>
+<path d="M80 126 480 126 565 236 164 236Z" fill="url(#deck)" stroke="#72aea5" stroke-width="2"/>
+<path d="M164 236H565V259H164Z" fill="#173f48"/>
+<path d="M80 126l84 110v23L80 149Z" fill="#204b51"/>
+<path d="M161 166H437M203 231H483" stroke="#203f48" stroke-width="26" stroke-linecap="round"/>
+<path d="M165 166H438M206 231H482" stroke="#8dbeb6" stroke-width="2" stroke-dasharray="7 7"/>
+<path d="M332 155v23m45 40v24" stroke="#e7d28d" stroke-width="2.5"/>
+<path d="M434 154v24m45 41v25" stroke="#87bad0" stroke-width="2.5"/>
+<g transform="translate(120 152)">
+<ellipse cx="-6" cy="58" rx="55" ry="13" fill="#18343e" opacity=".7"/>
+<rect x="-32" y="4" width="62" height="43" rx="10" fill="url(#body)" stroke="#b5e9db" stroke-width="2"/>
+<rect x="-18" y="18" width="30" height="12" rx="5" fill="#236475"/><circle cx="-3" cy="24" r="3" fill="#f5dc83"/>
+<path d="M-20 46v9m37-9v9M-31 18l-18 7m78-8 18-4" stroke="#77d5ca" stroke-width="8" stroke-linecap="round"/>
+<path d="M1-48v-14" stroke="#85dfc8" stroke-width="4"/><circle cx="1" cy="-65" r="5" fill="#ffda70"/>
+<rect x="-35" y="-47" width="70" height="52" rx="13" fill="url(#body)" stroke="#b5e9db" stroke-width="2"/>
+<rect x="-29" y="-38" width="58" height="34" rx="10" fill="#173d4d"/>
+<circle cx="-8" cy="-24" r="4" fill="#eaf6bb"/><circle cx="12" cy="-24" r="4" fill="#eaf6bb"/><path d="M0-16q5 5 11 0" stroke="#eaf6bb" fill="none" stroke-width="2"/>
+</g>
+<g id="arm">
+<path d="M-14-52h14l32 41-8 8-38-44ZM29 27l30 31-8 8-34-35Z" fill="#4d777d"/>
+<path d="M-19-40v13h30v-13q0-17-15-17-15 0-15 17" fill="none" stroke="#fa8b9d" stroke-width="8"/>
+<path d="M-19-29v7m30-7v7" stroke="#e6d7ef" stroke-width="8"/>
+<path d="M26 25v13h30V25q0-17-15-17-15 0-15 17" fill="none" stroke="#fa8b9d" stroke-width="8"/>
+<path d="M26 36v7m30-7v7" stroke="#e6d7ef" stroke-width="8"/>
+</g>
+<g id="reach" fill="none" stroke="#ffe1a7" stroke-width="2" stroke-dasharray="5 5"><path d="M252 143H423"/><path d="M259 138l-7 5 7 5M416 138l7 5-7 5"/></g>
+<g id="steelBlock"><title>Steel block</title><path d="m-22-10 31-6 15 11-31 7Z" fill="#d7e7f0"/><path d="M-22-10-7 2v22l-15-12Z" fill="#7897ab"/><path d="M-7 2 24-5v22l-31 7Z" fill="#aec4d2"/><path d="M2 7l14-3m-14 9 14-3" stroke="#466272" stroke-width="2"/></g>
+<g id="plasticBlock"><title>Plastic block</title><path d="m-22-10 31-6 15 11-31 7Z" fill="#ffe09c"/><path d="M-22-10-7 2v22l-15-12Z" fill="#ad632e"/><path d="M-7 2 24-5v22l-31 7Z" fill="#ffaf54"/><path d="M2 7l14-3m-14 9 14-3" stroke="#814b2f" stroke-width="2"/></g>
+<path d="M172 275h365" stroke="#487d83" stroke-width="2" stroke-linecap="round"/>
+<circle cx="544" cy="275" r="4" fill="#a6f3c8"/><circle cx="155" cy="275" r="4" fill="#a6f3c8"/>
+</svg>
+<figcaption id="result" aria-live="polite"><span class="tag"><i class="swatch steel"></i> Steel</span><span class="tag"><i class="swatch plastic"></i> Plastic</span><span class="tag"><i class="swatch magnet"></i> Magnet</span></figcaption>
+</figure>
+<section class="coach">
+<div class="top"><h2 tabindex="-1" id="heading"></h2><button type="button" id="read" aria-label="Read this step and its choices to me">🔊 Read to Me</button></div>
+<p id="words"></p>
+<div class="actions" id="actions"></div>
+<button type="button" id="pace" aria-pressed="false" hidden>Slower</button><p id="audio" role="status"></p>
+</section>
+<div class="footer"><a href="./missions.html" style="color:#a8f6ce">Pick a mission</a><button type="button" id="restart">Start over</button><p>Pip uses magnets that turn on with electricity. Real magnets and surfaces can act differently.</p></div>
+</main>
+<script src="magnet-narration/data.js"></script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const states={
+start:[1,'Help Pip pick up the part','Pip can’t reach the parts by hand. Both blocks are the same size. Each starts the same distance from its magnet. Which block do you think will move?','start',[['Steel','test'],['Plastic','test'],['Both','test'],['Neither','test']]],
+test:[2,'Test it','Keep the blocks on the same marks. The magnets match. Turn on both magnets and watch the tracks.','start',[['Turn on the magnets','result']]],
+result:[2,'Watch what moved','The steel block slid toward the magnet. The plastic block stayed put. The magnet pulled the steel before the two touched.','pulled',[['Why did it move?','why']]],
+why:[3,'Why did steel move?','The blocks were the same size. The gap was the same. What made the steel block move?','pulled',[['The magnet pulled the steel','far'],['The steel block was closer','hint'],['The magnet pushed the plastic','hint']]],
+hint:[3,'Look at the start marks','The blocks started the same distance away. Only the steel block slid toward the magnet. Which one did the magnet pull?','pulled',[['Try again','why']]],
+far:[4,'Try a bigger gap','Now use the same steel block and the same magnet. Move the block farther away. The pull is weaker there. Will the block slide this time?','far',[['It will slide','farTest'],['It might stay put','farTest']]],
+farTest:[4,'Test the bigger gap','Now turn the magnet on again. Watch what the steel block does.','far',[['Turn on the magnet','farResult']]],
+farResult:[4,'It stayed put','The magnet still pulled at the steel, but the pull was too weak to make the block slide. Try the same block close up again.','far-test',[['Move it closer','near']]],
+near:[4,'Back on the near mark','Same block. Same magnet. Only the gap changed. Try it now.','near',[['Turn on the magnet','done']]],
+done:[4,'Pip got the part!','Up close, the pull was strong enough to make the steel slide. A magnet can pull some kinds of metal without touching them. It does not pull every kind of metal.','near-pull',[['Play again','start']]]
+};
+const captions={
+start:['Both blocks start on the gold marks.','The steel and plastic blocks are the same size and begin equally far from two matching magnets.'],
+pulled:['Steel slid. Plastic stayed on its mark.','The steel block slid across the top track. The plastic block stayed on its starting mark.'],
+far:['Same steel block, bigger gap.','The steel block is now on the far end of the top track, farther from the magnet.'],
+'far-test':['The bigger gap: steel did not slide.','The steel block stayed at the far end of the track when the magnet turned on.'],
+near:['The steel block is back on the near mark.','The block moved back to the same starting mark as before.'],
+'near-pull':['The close steel block slid again.','The steel block slid toward the magnet again from the near mark.']};
+let current='start', speaking=false, speechRun=0, active=null, scriptText='', spans=[], frame=0, slower=false;
+const voice=new Audio();voice.preload='none';voice.preservesPitch=true;
+function clearHighlight(){if(active){active.classList.remove('active-word');active=null}}
+function stop(){speechRun++;speaking=false;clearHighlight();cancelAnimationFrame(frame);voice.pause();if(voice.readyState)voice.currentTime=0;el('read').textContent='🔊 Read to Me'}
+function makeWords(host, text, offset){
+  host.replaceChildren();
+  const parts=text.matchAll(/\s+|\S+/g);
+  for(const m of parts){
+    if(/^\s/.test(m[0])){host.append(m[0]);continue}
+    const word=document.createElement('span');word.textContent=m[0];host.append(word);
+    spans.push({word,start:offset+m.index,end:offset+m.index+m[0].length});
+  }
+}
+function show(next,focus=true){
+  stop();current=next;const [number,head,words,scene,actions]=states[next];
+  spans=[];scriptText=head+'. '+words;el('audio').textContent='';
+  el('lab').dataset.demo=scene;el('progress').textContent='Step '+number+' of 4';
+  makeWords(el('heading'),head,0); makeWords(el('words'),words,head.length+2);
+  el('scene-desc').textContent=captions[scene][1];
+  el('result').textContent=captions[scene][0];
+  el('actions').replaceChildren();
+  for(const [label,go] of actions){
+    const b=document.createElement('button');b.type='button';
+    if(actions.length===1)b.className='accent';
+    const offset=scriptText.length+1;scriptText+=' '+label+'.';makeWords(b,label,offset);
+    b.addEventListener('click',()=>show(go));
+    el('actions').append(b);
+  }
+  if(focus)el('heading').focus({preventScroll:true});
+}
+function read(){
+  if(speaking){stop();el('audio').textContent='';return}
+  const status=el('audio'), clip=window.MagnetNarration?.[current];
+  if(!clip){status.textContent='Voice is not available here. You can still read the words and play.';return}
+  stop();const key=speechRun;
+  if(voice.clip!==current){voice.src='magnet-narration/'+current+'.wav';voice.clip=current}
+  voice.playbackRate=slower ? .84 : 1;
+  el('pace').hidden=false;speaking=true;el('read').textContent='Stop reading';status.textContent='';
+  function highlight(){
+    if(key!==speechRun)return;
+    let offset=-1;
+    for(const [p,t] of clip){if(t>voice.currentTime)break;offset=p}
+    const hit=spans.find(s=>offset>=s.start&&offset<s.end);
+    if(hit?.word!==active){clearHighlight();if(hit){active=hit.word;active.classList.add('active-word')}}
+    frame=requestAnimationFrame(highlight);
+  }
+  voice.onended=()=>{if(key===speechRun){stop();el('read').textContent='🔊 Read again';status.textContent='Try saying the words out loud.'}};
+  const unavailable=()=>{if(key===speechRun){stop();status.textContent='Voice did not start. Try again, or keep playing by reading.'}};
+  voice.onerror=unavailable;
+  voice.play().then(highlight).catch(unavailable);
+}
+el('pace').addEventListener('click',()=>{
+  slower=!slower;el('pace').setAttribute('aria-pressed',String(slower));
+  if(speaking)voice.playbackRate=slower ? .84 : 1;
+  else read();
+});
+el('read').addEventListener('click',read);
+el('restart').addEventListener('click',()=>show('start'));
+window.addEventListener('pagehide',stop);
+show('start',false);
+</script>
+</body>
+</html>
