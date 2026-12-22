@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Duck Paddle | Rescue Lab</title><script src="./duck-narration-data.js" defer></script>
+<style>
+:root{color-scheme:dark;--bg:#0f2431;--ink:#f3fffa;--mint:#a9f3ce;--card:#1a3845;--line:#567982;--gold:#ffe194}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0,#24485a,var(--bg) 60%);color:var(--ink);font:18px/1.42 system-ui,sans-serif}main{max-width:830px;padding:clamp(12px,4vw,28px);margin:auto}h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,7vw,52px);line-height:1.05}h2{font-size:clamp(22px,5vw,30px);line-height:1.15}h3{font-size:1rem}.eyebrow{letter-spacing:.13em;font-size:.77rem;font-weight:800;color:var(--mint);margin-bottom:5px}.top{display:flex;justify-content:space-between;align-items:end;gap:8px;margin-bottom:14px}.meter{font-weight:800;color:var(--gold);font-size:.83rem;white-space:nowrap}.panel,.pond{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(10px,3vw,18px)}.panel{margin-top:12px}.coach{display:flex;align-items:center;justify-content:space-between;gap:8px}.story{margin-top:9px;font-size:clamp(17px,3vw,21px)}.active-word{color:#173044;background:var(--gold);border-radius:3px}.sound{font-size:.82rem;color:var(--gold);margin-top:3px}.sound:empty{display:none}.choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.choices button{flex:1 1 auto}.choices button.primary{color:#102c27;background:var(--mint);border-color:var(--mint)}button,a.button{background:#234c5a;color:var(--ink);border:1px solid #84a7af;border-radius:10px;font:700 1rem/1.15 system-ui,sans-serif;min-height:48px;padding:8px 12px;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button.audio{flex:none;font-size:.86rem}button.small{background:transparent;font-size:.86rem;color:#d6edf3}.ponds{display:grid;grid-template-columns:1fr 1fr;gap:clamp(5px,2vw,12px)}.pond{margin:0;min-width:0;text-align:center}.pond svg{display:block;width:100%;max-height:175px;margin:auto}.stats{font-size:.86rem;display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;color:#dbf5f5}.stats strong{color:var(--gold)}.chain{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 8px;align-items:center;margin:12px 0 0;font-size:clamp(14px,3vw,19px)}.chain span:not(.arrow){background:#274b4f;border-radius:7px;padding:4px 7px}.arrow{color:var(--gold);font-weight:bold}.note{color:#c8e3e7;font-size:.85rem;margin:9px 0 0}.footer{margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:10px}a{color:var(--mint)}.show{animation:appear .28s ease-out both}@keyframes appear{from{opacity:.25;transform:translateY(3px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.show{animation:none}}@media(max-width:400px){.pond{padding:6px}.stats{font-size:.78rem}.top{align-items:start}}
+
+.pond svg{max-height:none}.duck{transform:translateX(var(--travel))}.swim .duck{animation:paddle .9s ease-out both}@keyframes paddle{from{transform:translateX(0)}to{transform:translateX(var(--travel))}}.diagram{color:#dffbf2;font-size:.85rem;display:block}.outcome{font-size:.84rem;color:#ffe194}.foot{fill:#ff9d47;stroke:#64352b;stroke-width:2}.track{margin-top:9px}
+@media(prefers-reduced-motion:reduce){.swim .duck{animation:none}}
+</style></head>
+<body><main><header class="top"><div><p class="eyebrow">Rescue Lab · Duck Mission</p><h1>Duck Paddle</h1></div><p id="step" class="meter"></p></header>
+<section id="view" aria-label="Swim test"></section>
+<section class="panel" aria-labelledby="heading">
+<div class="coach"><h2 id="heading" tabindex="-1"></h2><button type="button" id="read" class="audio">🔊 Read to me</button></div>
+<p id="story" class="story"></p><p id="sound" class="sound" role="status"></p><div id="choices" class="choices"></div></section>
+<footer class="footer"><a href="./missions.html">Pick a mission</a><button type="button" class="small" id="restart">Start over</button><small class="note">No timer. Try as many times as you want.</small></footer>
+<noscript>This game needs JavaScript. Open it in a browser with JavaScript turned on.</noscript>
+</main><script>'use strict';
+const $=id=>document.getElementById(id);
+const cards={"intro":["1","Meet the duck","Pip sees a duck swim across a pond. What makes its feet good for swimming?",[["Make a guess","guess"]]],"guess":["1","Which foot works better?","Same duck, same kick, same calm water. Which foot shape will move our model duck farther in one kick?",[["Wide webbed foot","testWide"],["Narrow foot","testNarrow"]]],"testWide":["2","Try both feet","You picked the wide foot. Tap once to give both ducks the same kick. Only the foot shape changes.",[["Kick once","resultWide"]]],"testNarrow":["2","Try both feet","You picked the narrow foot. Tap once to give both ducks the same kick. Only the foot shape changes.",[["Kick once","resultNarrow"]]],"resultWide":["2","Watch where they stop","The wide foot moved the duck farther in our model. Look at the arrows. Which way did the foot push the water?",[["Backward","why"],["Forward","hint"]]],"resultNarrow":["2","Watch where they stop","The wide foot moved the duck farther in our model. Look at the arrows. Which way did the foot push the water?",[["Backward","why"],["Forward","hint"]]],"hint":["2","Look behind the duck","The water arrow points behind the duck. The duck moves the other way.",[["Try again","retry"]]],"why":["3","Why do webs help?","The skin between the toes makes a wider paddle. A wide foot pushes more water backward. The water pushes the duck forward. That helps the duck swim to find food.",[["Help Pip choose a fin","fin"]]],"fin":["4","Pick a swim fin","Pip is helping a swimmer. With the same kick, which fin can push more water back?",[["Narrow fin","finHint"],["Wide fin","win"]]],"finHint":["4","Look at the shape","Look at how much water each fin can catch. Think about which fin is wider.",[["Try again","fin"]]],"win":["4","Mission complete!","The wide fin can push more water. A duck’s webbed foot works like that, too. Its shape helps it move through water.",[["Play again","intro"]]]};function tile(broad,done,animate){
+const shape=broad?'M36 28l-18 10 12 11 14-2 10-8z':'M36 28l-18 10 18-3-6 14 10-12 4 10 3-12 7 4z';
+const water=done?'<path d="M65 75H'+(broad?'21':'42')+'l8-5m-8 5 8 5" fill="none" stroke="#fff3a7" stroke-width="3"/><path d="M149 31h'+(broad?'32':'20')+'l-7-5m7 5-7 5" fill="none" stroke="#e7fff0" stroke-width="3"/>':'';
+return '<article class="pond"><h3>'+(broad?'Wide webbed foot':'Narrow foot')+'</h3><svg viewBox="0 0 225 113" aria-hidden="true"><path d="M8 44 119 17l99 30v20L105 97 8 63z" fill="#1e5d74"/><path d="M8 44 119 17l99 30-113 31z" fill="#42aaa6" stroke="#7fddd2" stroke-width="2"/><path d="M22 43l36-10m107 22 38-10m-107 25 20-5" fill="none" stroke="#97e1d9" stroke-width="2"/><path d="M61 31v36m39-40v43m39-40v38m39-33v21" stroke="#d2ffff" stroke-opacity=".38" stroke-dasharray="3 4"/><g class="'+(animate?'swim':'')+'"><g class="duck" style="--travel:'+(done?(broad?'98':'43'):'0')+'px"><path d="M61 45l-9-9 17 2q7-5 21-1l10 5q20 10-1 15-24 5-38-12z" fill="#ffda64" stroke="#714b32" stroke-width="2"/><path d="M71 47q14-8 26 1-11 9-26-1z" fill="#f4a24f"/><circle cx="101" cy="34" r="11" fill="#ffe58b" stroke="#714b32" stroke-width="2"/><path d="M111 35l11 3-11 4z" fill="#ff963d" stroke="#714b32" stroke-width="1.7"/><circle cx="104" cy="32" r="2" fill="#152d38"/></g></g>'+water+'<path transform="translate(0 55) scale(.8)" class="foot" d="'+shape+'"/></svg><span class="outcome">'+(done?(broad?'Traveled farther':'Traveled less far'):'Both ducks start at the same line.')+'</span></article>';
+}
+function drawView(){
+ const fin=['fin','finHint','win'].includes(stage), live=['resultWide','resultNarrow'].includes(stage), done=live||['hint','why'].includes(stage);
+ if(fin){$('view').innerHTML='<div class="ponds"><article class="pond"><h3>Narrow fin</h3><svg viewBox="0 0 160 80" aria-hidden="true"><path d="M60 8h40v14l5 47H55l5-47z" fill="#64c8a7" stroke="#c4ffe4" stroke-width="4"/></svg></article><article class="pond"><h3>Wide fin</h3><svg viewBox="0 0 160 80" aria-hidden="true"><path d="M60 8h40v14l35 47H25l35-47z" fill="#64c8a7" stroke="#c4ffe4" stroke-width="4"/></svg></article></div>';return;}
+ $('view').innerHTML='<div class="ponds">'+tile(true,done,live&&animate)+tile(false,done,live&&animate)+'</div>'+(done?'<p class="track diagram">Yellow arrow: water goes back. White arrow: duck goes forward.</p>':'')+'<p class="note">This is a model. Real ducks and water can behave in different ways.</p>';
+}
+function stop(){
+ ++talkToken;
+ if(spoken && spoken.dispose)spoken.dispose();
+ else if(spoken && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+ spoken=null;
+ $('read').textContent='🔊 Read to me';
+ $('sound').textContent='';
+ document.querySelectorAll('.active-word').forEach(e=>e.classList.remove('active-word'));
+}
+function renderText(s){
+ $('story').replaceChildren();
+ let n=0;
+ for(const part of s.match(/\S+|\s+/g)||[]){
+  if(/^\s+$/.test(part)) $('story').append(document.createTextNode(part));
+  else {
+   const span=document.createElement('span');
+   span.textContent=part; span.dataset.start=n;span.dataset.end=n+part.length;
+   $('story').append(span);
+  }
+  n+=part.length;
+ }
+}
+function clipFor(line){
+ const clips=window.DuckNarration || {};
+ for (const [key,clip] of Object.entries(clips)) if(clip.text===line)return {key,clip};
+ return null;
+}
+function readClip(record,token){
+ const audio=new Audio('./duck-narration/'+record.key+'.wav');
+ const words=Array.from($('story').querySelectorAll('span'));
+ let frame=0,active,previous=-2;
+ const clean=()=>{cancelAnimationFrame(frame);audio.pause();};
+ const tick=()=>{
+  if(talkToken!==token)return;
+  const now=audio.currentTime;
+  let offset=-1;
+  for(const [pos,when] of record.clip.timings){if(when>now)break;offset=pos;}
+  if(offset!==previous){
+   previous=offset;
+   if(active)active.classList.remove('active-word');
+   active=words.find(w=>+w.dataset.start<=offset&&+w.dataset.end>offset);
+   if(active)active.classList.add('active-word');
+  }
+  frame=requestAnimationFrame(tick);
+ };
+ const failed=()=>{if(talkToken!==token)return;stop();$('sound').textContent='The recording did not load. The words are still here to read.';};
+ spoken={dispose:clean};
+ audio.addEventListener('ended',()=>{if(talkToken===token)stop();},{once:true});
+ audio.addEventListener('error',failed,{once:true});
+ $('read').textContent='Stop reading';
+ $('sound').textContent='';
+ try{Promise.resolve(audio.play()).then(()=>{if(talkToken===token)frame=requestAnimationFrame(tick);},failed);}catch{failed();}
+}
+function read(){
+ if(spoken){stop();return;}
+ const recorded=clipFor($('story').textContent);
+ if(recorded){readClip(recorded,++talkToken);return;}
+ const synth=window.speechSynthesis;
+ if(!synth || typeof window.SpeechSynthesisUtterance!=='function'){
+  $('sound').textContent='Read aloud is not available on this device. The words are still here to read.';return;
+ }
+ const token=++talkToken, line=$('story').textContent;
+ const u=new SpeechSynthesisUtterance(line);
+ u.lang='en-US';u.rate=.75;spoken=u;
+ const local=synth.getVoices().find(v=>v.localService && /^en-US$/i.test(v.lang));
+ if(local)u.voice=local;
+ let active;
+ u.onboundary=e=>{
+  if(token!==talkToken || (e.name && e.name!=='word'))return;
+  if(active)active.classList.remove('active-word');
+  active=Array.from($('story').querySelectorAll('span')).find(w=>+w.dataset.start<=e.charIndex&&+w.dataset.end>e.charIndex);
+  if(active)active.classList.add('active-word');
+ };
+ u.onend=()=>{if(token===talkToken)stop();};
+ u.onerror=()=>{if(token!==talkToken)return;stop();$('sound').textContent='No voice played. Try tapping again or read the words above.';};
+ $('read').textContent='Stop reading';$('sound').textContent='';
+ try{synth.speak(u);}catch{u.onerror();}
+}
+let stage='intro',guess='',animate=false,talkToken=0,spoken=null;
+function go(next){stop();animate=next==='resultWide'||next==='resultNarrow';if(next==='testWide'||next==='testNarrow')guess=next;if(next==='retry'){next=guess==='testWide'?'resultWide':'resultNarrow';animate=false;}stage=next;paint();$('heading').focus({preventScroll:true});}
+function paint(){const [step,title,words,buttons]=cards[stage];drawView();$('step').textContent='Step '+step+' / 4';$('heading').textContent=title;renderText(words);$('choices').replaceChildren();buttons.forEach(([label,target])=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(buttons.length===1)b.classList.add('primary');b.onclick=()=>go(target);$('choices').append(b)})}
+$('read').addEventListener('click',read);$('restart').onclick=()=>go('intro');window.addEventListener('pagehide',stop);paint();</script></body></html>

@@ -91,8 +91,8 @@ button:disabled{opacity:.65;cursor:default}.active-word{background:var(--gold);c
 </g>
 <g id="keyScene" aria-hidden="true">
 <path d="M313 151v27m108-27v27" stroke="#ffe1a7" stroke-width="4"/>
-<text x="313" y="142" text-anchor="middle" fill="#fff1c6" font-size="20" font-weight="bold">Mark 2</text>
-<text x="421" y="142" text-anchor="middle" fill="#fff1c6" font-size="20" font-weight="bold">Mark 1</text>
+<rect x="264" y="119" width="98" height="32" rx="8" fill="#173b4d" stroke="#ffe1a7" stroke-width="2"/><text x="313" y="142" text-anchor="middle" fill="#fff1c6" font-size="23" font-weight="bold">Mark 2</text>
+<rect x="372" y="119" width="98" height="32" rx="8" fill="#173b4d" stroke="#ffe1a7" stroke-width="2"/><text x="421" y="142" text-anchor="middle" fill="#fff1c6" font-size="23" font-weight="bold">Mark 1</text>
 <g id="keyShape" fill="none" stroke="#e0ecfb" stroke-width="5" stroke-linecap="round"><circle cx="0" cy="0" r="8"/><path d="M8 0h24m-5 0v8m-7-8v5"/></g>
 <g id="transferMagnet"><path d="M-10-11h11a12 12 0 0 1 0 22h-11" fill="none" stroke="#fa8b9d" stroke-width="8"/><path d="M-14-11h6m-6 22h6" stroke="#e6d7ef" stroke-width="8"/></g>
 </g><g id="reach" fill="none" stroke="#ffe1a7" stroke-width="2" stroke-dasharray="5 5"><path d="M252 143H423"/><path d="M259 138l-7 5 7 5M416 138l7 5-7 5"/></g>
@@ -111,17 +111,17 @@ button:disabled{opacity:.65;cursor:default}.active-word{background:var(--gold);c
 </section>
 <div class="footer"><a href="./missions.html" style="color:#a8f6ce">Pick a mission</a><button type="button" id="restart">Start over</button><p>Pip uses magnets that turn on with electricity. Real magnets and surfaces can act differently.</p></div>
 </main>
-<script src="magnet-narration-v2/data.js"></script>
+<script src="magnet-narration-v3/data.js"></script>
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
 const states={
-start:[1,'Help Pip pick up the part','Pip can’t reach the parts by hand. Both blocks are the same size. Each starts the same distance from its magnet. Which block do you think will move?','start',[['Steel','test'],['Plastic','test'],['Both','test'],['Neither','test']]],
+start:[1,'Which block will move?','Help Pip pick a block. Same size. Same distance from matching magnets.','start',[['Top: Steel','test'],['Bottom: Plastic','test'],['Both','test'],['Neither','test']]],
 test:[2,'Test it','Keep the blocks on the same marks. The magnets match. Turn on both magnets and watch the tracks.','start',[['Turn on the magnets','result']]],
 result:[2,'Watch what moved','The steel block slid toward the magnet. The plastic block stayed put. The magnet pulled the steel before the two touched.','pulled',[['Why did it move?','why']]],
 why:[3,'Why did steel move?','The blocks were the same size. The gap was the same. What made the steel block move?','pulled',[['The magnet pulled the steel','far'],['The steel block was closer','hint'],['The magnet pushed the plastic','hint']]],
 hint:[3,'Look at the start marks','The blocks started the same distance away. Only the steel block slid toward the magnet. Which one did the magnet pull?','pulled',[['Try again','why']]],
-far:[4,'Try a bigger gap','Now use the same steel block and the same magnet. Move the block farther away. Will the block slide this time?','far',[['It will slide','farTest'],['It might stay put','farTest']]],
+far:[4,'Try a bigger gap','Same steel block. Same magnet. The gap, or space between them, is bigger. Will the block slide?','far',[['It will slide','farTest'],['It might stay put','farTest']]],
 farTest:[4,'Test the bigger gap','Now turn the magnet on again. Watch what the steel block does.','far',[['Turn on the magnet','farResult']]],
 farResult:[4,'It stayed put','The magnet still pulled at the steel, but the pull was too weak to make the block slide. Try the same block close up again.','far-test',[['Move it closer','near']]],
 near:[4,'Back on the near mark','Same block. Same magnet. Only the gap changed. Try it now.','near',[['Turn on the magnet','nearResult']]],
@@ -135,7 +135,7 @@ const captions={
 key:['Choose Mark 1 or Mark 2.','A steel key rests on the left end of the track. Mark 1 is farther to the right than Mark 2.'],
 'key-far':['The magnet went to Mark 1. The key did not slide.','The magnet moves to the farther mark. The key stays put.'],
 'key-near':['The magnet went to Mark 2. The key slid toward it.','The magnet moves to the closer mark, then the key moves toward the magnet.'],
-start:['Both blocks start on the gold marks.','The steel and plastic blocks are the same size and begin equally far from two matching magnets.'],
+start:['Top track: Steel. Bottom track: Plastic.','The steel and plastic blocks are the same size and begin equally far from two matching magnets.'],
 pulled:['Steel slid. Plastic stayed on its mark.','The steel block slid across the top track. The plastic block stayed on its starting mark.'],
 far:['Same steel block, bigger gap.','The steel block is now on the far end of the top track, farther from the magnet.'],
 'far-test':['The bigger gap: steel did not slide.','The steel block stayed at the far end of the track when the magnet turned on.'],
@@ -176,7 +176,7 @@ function read(){
   const status=el('audio'), clip=window.MagnetNarration?.[current];
   if(!clip){status.textContent='Voice is not available here. You can still read the words and play.';return}
   stop();const key=speechRun;
-  if(voice.clip!==current){voice.src='magnet-narration-v2/'+current+'.wav';voice.clip=current}
+  if(voice.clip!==current){voice.src='magnet-narration-v3/'+current+'.wav';voice.clip=current}
   voice.playbackRate=slower ? .84 : 1;
   el('pace').hidden=false;speaking=true;el('read').textContent='Stop reading';status.textContent='';
   function highlight(){
