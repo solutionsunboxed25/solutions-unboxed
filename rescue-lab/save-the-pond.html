@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Save the Pond | Rescue Lab</title><script src="./pond-narration-data.js" defer></script>
+<style>
+:root{color-scheme:dark;--bg:#0f2431;--ink:#f3fffa;--mint:#a9f3ce;--card:#1a3845;--line:#567982;--gold:#ffe194}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0,#24485a,var(--bg) 60%);color:var(--ink);font:18px/1.42 system-ui,sans-serif}main{max-width:830px;padding:clamp(12px,4vw,28px);margin:auto}h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,7vw,52px);line-height:1.05}h2{font-size:clamp(22px,5vw,30px);line-height:1.15}h3{font-size:1rem}.eyebrow{letter-spacing:.13em;font-size:.77rem;font-weight:800;color:var(--mint);margin-bottom:5px}.top{display:flex;justify-content:space-between;align-items:end;gap:8px;margin-bottom:14px}.meter{font-weight:800;color:var(--gold);font-size:.83rem;white-space:nowrap}.panel,.pond{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(10px,3vw,18px)}.panel{margin-top:12px}.coach{display:flex;align-items:center;justify-content:space-between;gap:8px}.story{margin-top:9px;font-size:clamp(17px,3vw,21px)}.active-word{color:#173044;background:var(--gold);border-radius:3px}.sound{font-size:.82rem;color:var(--gold);margin-top:3px}.sound:empty{display:none}.choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.choices button{flex:1 1 auto}.choices button.primary{color:#102c27;background:var(--mint);border-color:var(--mint)}button,a.button{background:#234c5a;color:var(--ink);border:1px solid #84a7af;border-radius:10px;font:700 1rem/1.15 system-ui,sans-serif;min-height:48px;padding:8px 12px;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button.audio{flex:none;font-size:.86rem}button.small{background:transparent;font-size:.86rem;color:#d6edf3}.ponds{display:grid;grid-template-columns:1fr 1fr;gap:clamp(5px,2vw,12px)}.pond{margin:0;min-width:0;text-align:center}.pond svg{display:block;width:100%;max-height:175px;margin:auto}.stats{font-size:.86rem;display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;color:#dbf5f5}.stats strong{color:var(--gold)}.chain{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 8px;align-items:center;margin:12px 0 0;font-size:clamp(14px,3vw,19px)}.chain span:not(.arrow){background:#274b4f;border-radius:7px;padding:4px 7px}.arrow{color:var(--gold);font-weight:bold}.note{color:#c8e3e7;font-size:.85rem;margin:9px 0 0}.footer{margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:10px}a{color:var(--mint)}.show{animation:appear .28s ease-out both}@keyframes appear{from{opacity:.25;transform:translateY(3px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.show{animation:none}}@media(max-width:400px){.pond{padding:6px}.stats{font-size:.78rem}.top{align-items:start}}
+</style></head>
+<body><main><header class="top"><div><p class="eyebrow">Rescue Lab · Pond Mission</p><h1>Save the Pond</h1></div><p id="step" class="meter"></p></header>
+<section id="view" aria-label="Pond model"></section>
+<section class="panel" aria-labelledby="heading">
+<div class="coach"><h2 id="heading" tabindex="-1"></h2><button type="button" id="read" class="audio">🔊 Read to me</button></div>
+<p id="story" class="story"></p><p id="sound" class="sound" role="status"></p><div id="choices" class="choices"></div></section>
+<footer class="footer"><a href="./missions.html">Pick a mission</a><button type="button" class="small" id="restart">Start over</button><small class="note">No timer. Try as many times as you want.</small></footer>
+<noscript>This game needs JavaScript. Open it in a browser with JavaScript turned on.</noscript>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const samples=[
+  [[4,3,2],[4,3,2]],
+  [[4,3,2],[4,0,2]],
+  [[4,3,2],[6,0,2]],
+  [[4,3,2],[8,0,1]],
+  [[4,3,2],[10,0,1]]
+];
+let sample=0, guess='', stage='intro', talkToken=0, spoken=null;
+const icons={
+ bug:'<ellipse cx="-4" cy="-4" rx="5" ry="2.8" fill="#c4f8f5" transform="rotate(25 -4 -4)"/><ellipse cx="4" cy="-4" rx="5" ry="2.8" fill="#c4f8f5" transform="rotate(-25 4 -4)"/><ellipse cy="1" rx="4" ry="5" fill="#f7ae54"/><path d="M-3 0h6 M-3 3h6" stroke="#5f3b43" stroke-width="1.7"/>',
+ frog:'<ellipse cy="5" rx="11" ry="3" fill="#247960"/><ellipse rx="8.5" ry="5.5" fill="#8ff07a"/><circle cx="-5" cy="-4" r="3.3" fill="#abff85"/><circle cx="5" cy="-4" r="3.3" fill="#abff85"/><circle cx="-5" cy="-4" r="1.35" fill="#14273b"/><circle cx="5" cy="-4" r="1.35" fill="#14273b"/><path d="M-3 1q3 3 6 0" fill="none" stroke="#2c6e52" stroke-width="1.3"/>',
+ bird:'<path d="M-7 14l2-12 M-1 14l2-11" stroke="#ffca76" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="-4" cy="1" rx="10" ry="5.5" fill="#bcd9ef"/><path d="M1 0Q12-2 7-10" stroke="#e3f3ff" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="9" cy="-12" rx="5" ry="3.5" fill="#edf9ff"/><path d="M13-13l8 2-8 2z" fill="#ffc873"/><circle cx="10" cy="-13" r="1" fill="#122940"/>'
+};
+const spots={bug:[[71,55],[87,47],[108,50],[128,63],[146,72],[161,58],[176,68],[163,83],[90,76],[126,81]],frog:[[83,91],[123,104],[154,91]],bird:[[43,53],[191,53]]};
+const land='<path d="M16 65l104-43 104 43v18l-104 44L16 83z" fill="#366649"/><path d="M16 65l104-43 104 43-104 45z" fill="#7bb67a"/><path d="M42 68q6-14 31-20 29-15 57-11 36 5 61 19 21 12-6 23l-56 24q-14 5-29-1L56 85q-16-5-14-17z" fill="#329599" stroke="#a4dfa3" stroke-width="2"/><path d="M47 72q16 2 27-4M144 93q9-3 19-5M99 53q6-1 13 0" fill="none" stroke="#91e4db" stroke-width="1.4" opacity=".75"/><circle cx="54" cy="80" r="3.5" fill="#90db73"/><circle cx="178" cy="83" r="4" fill="#93d579"/><path d="M29 68l-4-12m4 12l5-12m-5 12v-17M208 66l-5-14m5 14l5-11m-5 11v-18" stroke="#447d50" stroke-width="2.4" stroke-linecap="round"/><circle cx="112" cy="84" r="6" fill="#62c17e"/><circle cx="117" cy="85" r="2.5" fill="#ed9caa"/>';
+function drawPond(title,nums){
+ const animals=['bug','frog','bird'].flatMap((kind,i)=>spots[kind].slice(0,nums[i]).map(([x,y])=>'<g transform="translate('+x+' '+y+')">'+icons[kind]+'</g>')).join('');
+ const labels=['Bugs','Frogs','Herons'].map((name,i)=>'<span>'+name+': <strong>'+nums[i]+'</strong></span>').join('');
+ return '<article class="pond"><h3>'+title+'</h3><svg viewBox="0 18 240 112" aria-hidden="true">'+land+animals+'</svg><div class="stats">'+labels+'</div></article>';
+}
+const chains={
+ pond:'<span>🌿 Pond plant</span><span class="arrow" aria-label="gives food energy to">→</span><span>🪲 Bug</span><span class="arrow" aria-label="gives food energy to">→</span><span>🐸 Frog</span><span class="arrow" aria-label="gives food energy to">→</span><span>Heron</span>',
+ field:'<span>🌱 Grass</span><span class="arrow" aria-label="gives food energy to">→</span><span>🐇 Rabbit</span><span class="arrow" aria-label="gives food energy to">→</span><span>🦊 Fox</span>'
+};
+function drawView(){
+ const view=$('view');
+ const field=['transfer','transferHint','win'].includes(stage);
+ const chain='<div class="chain" aria-label="Food chain">'+chains[field?'field':'pond']+'</div>';
+ view.innerHTML=field?'<div class="panel show">'+chain+'</div>':'<div class="ponds show">'+drawPond('Pond A',samples[sample][0])+drawPond('Pond B',samples[sample][1])+'</div>'+chain+'<p class="note">The arrows show where food energy goes. These counts are from a model, not a real pond.</p>';
+}
+function stop(){
+ ++talkToken;
+ if(spoken && spoken.dispose)spoken.dispose();
+ else if(spoken && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+ spoken=null;
+ $('read').textContent='🔊 Read to me';
+ $('sound').textContent='';
+ document.querySelectorAll('.active-word').forEach(e=>e.classList.remove('active-word'));
+}
+function renderText(s){
+ $('story').replaceChildren();
+ let n=0;
+ for(const part of s.match(/\S+|\s+/g)||[]){
+  if(/^\s+$/.test(part)) $('story').append(document.createTextNode(part));
+  else {
+   const span=document.createElement('span');
+   span.textContent=part; span.dataset.start=n;span.dataset.end=n+part.length;
+   $('story').append(span);
+  }
+  n+=part.length;
+ }
+}
+function clipFor(line){
+ const clips=window.PondNarration || {};
+ for (const [key,clip] of Object.entries(clips)) if(clip.text===line)return {key,clip};
+ return null;
+}
+function readClip(record,token){
+ const audio=new Audio('./pond-narration/'+record.key+'.wav');
+ const words=Array.from($('story').querySelectorAll('span'));
+ let frame=0,active,previous=-2;
+ const clean=()=>{cancelAnimationFrame(frame);audio.pause();};
+ const tick=()=>{
+  if(talkToken!==token)return;
+  const now=audio.currentTime;
+  let offset=-1;
+  for(const [pos,when] of record.clip.timings){if(when>now)break;offset=pos;}
+  if(offset!==previous){
+   previous=offset;
+   if(active)active.classList.remove('active-word');
+   active=words.find(w=>+w.dataset.start<=offset&&+w.dataset.end>offset);
+   if(active)active.classList.add('active-word');
+  }
+  frame=requestAnimationFrame(tick);
+ };
+ const failed=()=>{if(talkToken!==token)return;stop();$('sound').textContent='The recording did not load. The words are still here to read.';};
+ spoken={dispose:clean};
+ audio.addEventListener('ended',()=>{if(talkToken===token)stop();},{once:true});
+ audio.addEventListener('error',failed,{once:true});
+ $('read').textContent='Stop reading';
+ $('sound').textContent='';
+ try{Promise.resolve(audio.play()).then(()=>{if(talkToken===token)frame=requestAnimationFrame(tick);},failed);}catch{failed();}
+}
+function read(){
+ if(spoken){stop();return;}
+ const recorded=clipFor($('story').textContent);
+ if(recorded){readClip(recorded,++talkToken);return;}
+ const synth=window.speechSynthesis;
+ if(!synth || typeof window.SpeechSynthesisUtterance!=='function'){
+  $('sound').textContent='Read aloud is not available on this device. The words are still here to read.';return;
+ }
+ const token=++talkToken, line=$('story').textContent;
+ const u=new SpeechSynthesisUtterance(line);
+ u.lang='en-US';u.rate=.75;spoken=u;
+ const local=synth.getVoices().find(v=>v.localService && /^en-US$/i.test(v.lang));
+ if(local)u.voice=local;
+ let active;
+ u.onboundary=e=>{
+  if(token!==talkToken || (e.name && e.name!=='word'))return;
+  if(active)active.classList.remove('active-word');
+  active=Array.from($('story').querySelectorAll('span')).find(w=>+w.dataset.start<=e.charIndex&&+w.dataset.end>e.charIndex);
+  if(active)active.classList.add('active-word');
+ };
+ u.onend=()=>{if(token===talkToken)stop();};
+ u.onerror=()=>{if(token!==talkToken)return;stop();$('sound').textContent='No voice played. Try tapping again or read the words above.';};
+ $('read').textContent='Stop reading';$('sound').textContent='';
+ try{synth.speak(u);}catch{u.onerror();}
+}
+function go(next,focus=true){stage=next;paint(focus);}
+const testLabel=['','The frogs are out of Pond B. Both ponds still have four bugs. Tap to move time ahead.','Pond A still has four bugs. Pond B has six bugs. Keep watching.','Pond B has eight bugs. One heron has left it. Take one last look.','Pond B has ten bugs. Pond A still has four.'];
+function paint(focus=true){
+ stop();
+ let step,title,words,buttons=[];
+ const add=(label,fn,primary=buttons.length===0)=>buttons.push({label,fn,primary});
+ const pick=()=>{for(const v of ['More bugs','Fewer bugs','Same number'])add(v,()=>{guess=v;sample=1;go('test');},false);};
+ switch(stage){
+  case 'intro':
+    step='1 / 4';title='Meet the ponds';
+    words='Pip found two ponds that start the same. A bug eats a pond plant. A frog eats the bug. A heron can eat the frog. Energy moves from food to the animal that eats it.';
+    add('Make a guess',()=>go('predict'));break;
+  case 'predict':
+    step='1 / 4';title='What do you think?';
+    words='Let’s take the frogs out of Pond B. Later, will Pond B have more bugs, fewer bugs, or the same number as Pond A?';
+    pick();break;
+  case 'test':
+    step='2 / 4';title=sample===1?'Change one thing':'Watch the ponds';
+    words=testLabel[sample];
+    add(sample===3?'Take one last look':'Move time ahead',()=>{sample++;go(sample===4?'result':'test');});break;
+  case 'result':
+    step='3 / 4';title='What did we find?';
+    words=(guess==='More bugs'?'You guessed more bugs. ':'You guessed '+(guess==='Same number'?'the same number':guess.toLowerCase())+'. ')+testLabel[4]+' Why did there end up being more bugs in Pond B?';
+    add('Frogs were not there to eat them',()=>go('why'),false);
+    add('Herons ate all the bugs',()=>go('whyHint'),false);break;
+  case 'whyHint':
+    step='3 / 4';title='Follow the arrows';
+    words='The arrow goes from bug to frog. That means the frog eats the bug. What happens to the bugs when no frogs are there to eat them?';
+    add('Try again',()=>go('result'));break;
+  case 'why':
+    step='3 / 4';title='Here’s why';
+    words='With no frogs eating bugs in Pond B, more bugs were left. The herons had no frogs to eat, so one heron left in our model. Real ponds have other foods and can change in other ways.';
+    add('Try a new food chain',()=>go('transfer'));break;
+  case 'transfer':
+    step='4 / 4';title='Now help Pip in a field';
+    words='A rabbit eats grass. A fox can eat a rabbit. If there are fewer rabbits, what could happen to the grass?';
+    add('Less grass gets eaten',()=>go('win'),false);
+    add('More grass gets eaten',()=>go('transferHint'),false);break;
+  case 'transferHint':
+    step='4 / 4';title='Think about lunch';
+    words='Rabbits eat grass. With fewer rabbits, there are fewer mouths to eat it.';
+    add('Try again',()=>go('transfer'));break;
+  case 'win':
+    step='4 / 4';title='Mission complete!';
+    words='Right! With fewer rabbits, less grass gets eaten. You used a food chain to see how changing one animal can affect other living things.';
+    add('Play again',reset);break;
+ }
+ drawView();$('step').textContent='Step '+step;$('heading').textContent=title;renderText(words);$('choices').replaceChildren();
+ for(const {label,fn,primary} of buttons){
+  const b=document.createElement('button');b.type='button';b.textContent=label;
+  if(primary)b.classList.add('primary');
+  b.addEventListener('click',fn);$('choices').append(b);
+ }
+ if(focus) $('heading').focus({preventScroll:true});
+}
+function reset(){sample=0;guess='';go('intro');}
+$('read').addEventListener('click',read);
+$('restart').addEventListener('click',reset);
+window.addEventListener('pagehide',stop);
+paint(false);
+</script></body></html>
